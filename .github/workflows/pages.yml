@@ -32,6 +32,7 @@ jobs:
           mkdir -p dist dist/audio
           cp index.html style.css script.js .nojekyll dist/
           cp -R images dist/
+          cp -R new-year dist/
           if [ -f audio/bgm.mp3 ]; then cp audio/bgm.mp3 dist/audio/bgm.mp3; fi
 
       - name: Decrypt wedding photos for public Pages deployment
