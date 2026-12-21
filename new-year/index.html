@@ -28,7 +28,7 @@
 </section>
 <section class="card" aria-label="참고용 달력">
 <div class="month"><b>2027년 1월</b><span>1월 4일 ~ 24일</span></div>
-<div class="calendar" id="calendar" aria-label="월요일부터 일요일 순서의 참고용 달력"></div>
+<div class="calendar" id="calendar" aria-label="일요일부터 토요일 순서의 참고용 달력"></div>
 <p class="legend"><i aria-hidden="true"></i>금요일 저녁에 만나요. 아래에서 날짜를 선택해주세요.</p>
 </section>
 <section class="card">
@@ -72,11 +72,12 @@ function updateDeadline() {
   submit.disabled = busy || closed || !responseId;
   if (closed) { submit.textContent = '일정 응답이 마감되었습니다'; form.querySelectorAll('input').forEach(input => input.disabled = true); }
 }
-for (const day of ['월','화','수','목','금','토','일']) {
+for (const day of ['일','월','화','수','목','금','토']) {
   const cell = document.createElement('span'); cell.className = 'weekday'; cell.textContent = day; document.querySelector('#calendar').append(cell);
 }
 for (let day = 4; day <= 24; day++) {
   const cell = document.createElement('span'); cell.textContent = day;
+  if (day === 4) cell.style.gridColumnStart = '2';
   if ([8,15,22].includes(day)) cell.className = 'friday';
   document.querySelector('#calendar').append(cell);
 }
