@@ -689,6 +689,22 @@
     const warmEl = $('#fortune-warm-message');
     if (!boardEl || !movesEl || !combosEl || !status || !restart || !result) return;
 
+    // Keep normal vertical scrolling and page zoom outside the puzzle.
+    // iOS Safari also has non-standard gesture events for pinch zoom.
+    const gameEl = boardEl.closest('.lucky-game') || boardEl;
+    const cancelZoom = (event) => {
+      if (event.cancelable) event.preventDefault();
+    };
+    const cancelMultiTouch = (event) => {
+      if (event.touches.length > 1) cancelZoom(event);
+    };
+    ['touchstart', 'touchmove'].forEach((type) => {
+      gameEl.addEventListener(type, cancelMultiTouch, { passive: false });
+    });
+    ['gesturestart', 'gesturechange', 'dblclick'].forEach((type) => {
+      gameEl.addEventListener(type, cancelZoom, { passive: false });
+    });
+
     const size = 8;
     const moveLimit = 20;
     const goal = 15;
@@ -720,6 +736,7 @@
     let combos = 0;
     let busy = false;
     let finished = false;
+    let tutorialMove = null;
 
     function findGroups(source) {
       const groups = [];
@@ -746,7 +763,8 @@
       return groups;
     }
 
-    function hasMove(source) {
+    // Return the actual neighboring pair, not just whether a move exists.
+    function findMove(source) {
       for (let i = 0; i < source.length; i++) {
         const row = Math.floor(i / size), col = i % size;
         const neighbors = [];
@@ -756,10 +774,10 @@
           [source[i], source[j]] = [source[j], source[i]];
           const found = findGroups(source).length > 0;
           [source[i], source[j]] = [source[j], source[i]];
-          if (found) return true;
+          if (found) return [i, j];
         }
       }
-      return false;
+      return null;
     }
 
     function newBoard() {
@@ -777,25 +795,32 @@
           }
         }
         attempts++;
-      } while (!hasMove(source) && attempts < 100);
+      } while (!findMove(source) && attempts < 100);
       return source;
     }
 
     function draw() {
       boardEl.replaceChildren();
+      const nextHint = tutorialMove && (selected === tutorialMove[0]
+        ? tutorialMove[1] : selected === tutorialMove[1] ? tutorialMove[0] : tutorialMove[0]);
       cells.forEach((tile, index) => {
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'match-tile' + (index === selected ? ' is-selected' : '');
         button.dataset.tile = String(index);
         button.textContent = tiles[tile].icon;
-        button.setAttribute('aria-label', tiles[tile].name + ' 타일');
+        const isHint = tutorialMove && tutorialMove.includes(index);
+        if (isHint) button.classList.add('is-hint');
+        if (index === nextHint) button.classList.add('is-hint-next');
+        button.setAttribute('aria-label', tiles[tile].name + ' 타일' +
+          (index === nextHint ? ', 튜토리얼: 이 타일을 누르세요' : ''));
         button.setAttribute('aria-pressed', String(index === selected));
         button.disabled = busy || finished;
         boardEl.append(button);
       });
       movesEl.textContent = String(moves);
       combosEl.textContent = String(combos);
+      restart.disabled = busy && !finished;
     }
 
     function fallAndRefill(removed) {
@@ -855,7 +880,14 @@
       const tile = event.target.closest('[data-tile]');
       if (!tile || busy || finished || moves <= 0) return;
       const index = Number(tile.dataset.tile);
-      if (selected < 0) { selected = index; draw(); return; }
+      if (selected < 0) {
+        selected = index;
+        if (tutorialMove && tutorialMove.includes(index)) {
+          status.textContent = '좋아요! 이제 손가락이 가리키는 옆 타일을 눌러 보세요.';
+        }
+        draw();
+        return;
+      }
       if (selected === index) { selected = -1; draw(); return; }
       if (!adjacent(selected, index)) { selected = index; draw(); return; }
       [cells[selected], cells[index]] = [cells[index], cells[selected]];
@@ -869,13 +901,16 @@
       }
       moves--;
       selected = -1;
+      tutorialMove = null;
       status.textContent = '조합을 찾았어요!';
       await resolve(groups);
       if (!finished && moves <= 0) status.textContent = '새 조합이 기다리고 있어요. 다시 섞어서 도전해 보세요!';
     });
 
-    restart.addEventListener('click', () => {
+    function startRound() {
+      if (busy && !finished) return;
       cells = newBoard();
+      tutorialMove = findMove(cells);
       selected = -1;
       moves = moveLimit;
       combos = 0;
@@ -885,11 +920,13 @@
       scoreEl.textContent = '';
       readingEl.textContent = '';
       if (warmEl) warmEl.textContent = '';
-      status.textContent = '이웃한 타일 두 개를 차례로 눌러 바꿔 보세요.';
+      status.textContent = tutorialMove
+        ? '손가락이 가리키는 타일 두 개를 차례로 눌러 보세요.'
+        : '이웃한 타일 두 개를 차례로 눌러 바꿔 보세요.';
       draw();
-    });
-    cells = newBoard();
-    draw();
+    }
+    restart.addEventListener('click', startRound);
+    startRound();
   }
 
   // Private RSVP: submit only; responses are not readable from the public page.
