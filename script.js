@@ -723,7 +723,7 @@
     const goal = 15;
     const tiles = [
       { name: '제프' },
-      { name: '웨딩링 포코타' },
+      { name: '웨딩링 고양이' },
       { name: '하트 코코' },
       { name: '부케 오비스' },
       { name: '나비넥타이 펭' }
