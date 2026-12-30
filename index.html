@@ -28,7 +28,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Allura&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Nanum+Myeongjo:wght@400;700;800&family=Caveat:wght@400;500&family=Dancing+Script:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 
-  <link rel="stylesheet" href="style.css?v=lucky-match-touch-tutorial-20261229">
+  <link rel="preload" as="image" href="images/wedding-puzzle-characters.webp?v=wedding-puzzle-world-ranking-20261230">
+  <link rel="stylesheet" href="style.css?v=wedding-puzzle-world-ranking-20261230">
 </head>
 <body>
   <!-- 배경 모션은 초대장 사진과 글에 집중하도록 비활성화 -->
@@ -256,14 +257,22 @@
     <section class="section lucky-game reveal" id="lucky-puzzle" aria-labelledby="lucky-puzzle-heading">
       <p class="section-eyebrow en">LUCKY MATCH</p>
       <h2 class="section-title" id="lucky-puzzle-heading">행운을 맞춰 보세요</h2>
-      <p class="lucky-game-intro">이웃한 타일을 바꿔 같은 모양 3개를 맞춰 주세요.<br>조합을 15회 완성하면 오늘의 행운이 열립니다.</p>
-      <div class="match-game-meta" aria-live="polite">
+      <p class="lucky-game-intro">이웃한 캐릭터를 움직여 같은 캐릭터 3개를 맞춰 주세요.<br>조합을 15회 완성하면 오늘의 행운이 열립니다.</p>
+      <div class="match-character-preview" aria-hidden="true">
+        <span class="match-character character-0"></span><span class="match-character character-1"></span><span class="match-character character-2"></span><span class="match-character character-3"></span><span class="match-character character-4"></span>
+      </div>
+      <div class="match-game-meta">
         <span>남은 횟수 <b id="match-moves">20</b></span>
         <span>완성한 조합 <b id="match-combos">0</b> / 15</span>
+        <span>기록 <b id="match-time">0:00.000</b></span>
       </div>
-      <div class="match-board" id="match-board" role="group" aria-label="3매치 행운 퍼즐판"></div>
-      <p class="match-status" id="match-status" role="status" aria-live="polite">이웃한 타일 두 개를 차례로 눌러 바꿔보세요.</p>
-      <button class="btn match-restart" id="match-restart" type="button">다시 섞기</button>
+      <div class="match-ready" id="match-ready">
+        <strong>웨딩 퍼즐 챌린지</strong>
+        <p>게임을 시작하면 시간이 측정됩니다.<br>빠르게 클리어하고 월드랭킹에 도전해 보세요!</p>
+      </div>
+      <div class="match-board" id="match-board" role="group" aria-label="3매치 행운 퍼즐판" hidden></div>
+      <p class="match-status" id="match-status" role="status" aria-live="polite">게임 시작 버튼을 눌러 주세요.</p>
+      <button class="btn match-restart primary" id="match-restart" type="button">게임 시작</button>
       <article class="fortune-result" id="fortune-result" aria-live="polite" hidden>
         <p class="section-eyebrow en">A LITTLE GOOD LUCK</p>
         <h3>오늘의 행운 점수</h3>
@@ -271,6 +280,25 @@
         <p class="fortune-reading" id="fortune-reading"></p>
         <p class="fortune-warm-message" id="fortune-warm-message"></p>
       </article>
+      <section class="match-ranking-entry" id="match-ranking-entry" aria-labelledby="match-ranking-entry-heading" hidden>
+        <h3 id="match-ranking-entry-heading">클리어 성공! 🎉</h3>
+        <p>플레이 기록 <strong id="match-clear-time"></strong></p>
+        <form id="match-ranking-form" class="match-ranking-form">
+          <label for="match-nickname">월드랭킹 별명</label>
+          <input type="text" id="match-nickname" name="nickname" required maxlength="20" autocomplete="off" placeholder="별명을 입력하세요 (20자 이내)">
+          <small>별명과 플레이 시간은 공개 랭킹에 표시됩니다. 별명 입력 시간은 기록에 포함되지 않습니다.</small>
+          <button type="submit" id="match-ranking-submit" class="btn primary">기록 등록</button>
+        </form>
+        <p class="match-ranking-message" id="match-ranking-message" role="status" aria-live="polite"></p>
+      </section>
+      <section class="match-leaderboard" aria-labelledby="match-leaderboard-heading">
+        <div class="match-leaderboard-head">
+          <div><p class="section-eyebrow en">WORLD RANKING</p><h3 id="match-leaderboard-heading">🏆 월드랭킹 TOP 20</h3></div>
+          <button type="button" class="match-rank-refresh" id="match-rank-refresh" aria-label="월드랭킹 새로고침">새로고침</button>
+        </div>
+        <p class="match-ranking-message" id="match-leaderboard-status" role="status" aria-live="polite">랭킹을 불러오고 있어요.</p>
+        <ol id="match-leaderboard-list" class="match-leaderboard-list"></ol>
+      </section>
     </section>
 
     <section class="section rsvp reveal" id="rsvp" aria-labelledby="rsvp-heading">
@@ -398,7 +426,7 @@
   <!-- placeholder: 카카오 SDK (KAKAO_JS_KEY 발급 후 활성화) -->
   <!-- <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.2/kakao.min.js" crossorigin="anonymous"></script> -->
 
-  <script src="script.js?v=lucky-match-touch-tutorial-20261229"></script>
+  <script src="script.js?v=wedding-puzzle-world-ranking-20261230"></script>
 </body>
 </html>
 

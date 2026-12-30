@@ -687,7 +687,20 @@
     const scoreEl = $('#fortune-score-number');
     const readingEl = $('#fortune-reading');
     const warmEl = $('#fortune-warm-message');
-    if (!boardEl || !movesEl || !combosEl || !status || !restart || !result) return;
+    const timerEl = $('#match-time');
+    const ready = $('#match-ready');
+    const rankingEntry = $('#match-ranking-entry');
+    const rankingForm = $('#match-ranking-form');
+    const clearTime = $('#match-clear-time');
+    const nicknameEl = $('#match-nickname');
+    const submit = $('#match-ranking-submit');
+    const rankingMessage = $('#match-ranking-message');
+    const rankingStatus = $('#match-leaderboard-status');
+    const leaderboard = $('#match-leaderboard-list');
+    const refresh = $('#match-rank-refresh');
+    if (!boardEl || !movesEl || !combosEl || !status || !restart || !result ||
+        !timerEl || !ready || !rankingEntry || !rankingForm || !clearTime ||
+        !nicknameEl || !submit || !rankingMessage || !rankingStatus || !leaderboard || !refresh) return;
 
     // Keep normal vertical scrolling and page zoom outside the puzzle.
     // iOS Safari also has non-standard gesture events for pinch zoom.
@@ -709,11 +722,11 @@
     const moveLimit = 20;
     const goal = 15;
     const tiles = [
-      { icon: '💍', name: '반지' },
-      { icon: '🤍', name: '하트' },
-      { icon: '✨', name: '별빛' },
-      { icon: '🍀', name: '클로버' },
-      { icon: '🎀', name: '리본' }
+      { name: '제프' },
+      { name: '웨딩링 포코타' },
+      { name: '하트 코코' },
+      { name: '부케 오비스' },
+      { name: '나비넥타이 펭' }
     ];
     const warmMessages = [
       '오늘의 작은 기쁨이\n내일의 큰 행복으로 이어지길 바랍니다.',
@@ -723,7 +736,7 @@
       '오늘 나눈 축복만큼\n행복이 넉넉히 돌아오길 바랍니다.'
     ];
     const readings = [
-      '세 가지 타일이 한 줄로 모인 것처럼, 좋은 인연과 기쁜 소식이 이어집니다.',
+      '같은 캐릭터가 한 줄로 모인 것처럼, 좋은 인연과 기쁜 소식이 이어집니다.',
       '축복을 나누고 모은 기운이 길합니다. 반가운 소식과 웃음이 오래 이어집니다.',
       '서로를 향한 따뜻한 마음이 복을 부르는 날, 좋은 인연이 곁에 머뭅니다.',
       '정성껏 모은 조합처럼, 작은 기쁨이 큰 행운으로 이어집니다.',
@@ -737,6 +750,137 @@
     let busy = false;
     let finished = false;
     let tutorialMove = null;
+    let startedAt = null;
+    let elapsedMs = 0;
+    let timerId = null;
+    let completedRun = null;
+    let runId = null;
+    let submitting = false;
+    let ownRank = null;
+    let rankingRequest = 0;
+    const rankingHeaders = {
+      apikey: SUPABASE_KEY,
+      Authorization: `Bearer ${SUPABASE_KEY}`,
+      'Content-Type': 'application/json',
+      Accept: 'application/json'
+    };
+
+    function formatTime(ms) {
+      const rounded = Math.max(0, Math.floor(ms));
+      return `${Math.floor(rounded / 60000)}:${String(Math.floor(rounded / 1000) % 60).padStart(2, '0')}.${String(rounded % 1000).padStart(3, '0')}`;
+    }
+
+    function updateTimer() {
+      const ms = startedAt === null ? elapsedMs : performance.now() - startedAt;
+      timerEl.textContent = formatTime(ms);
+    }
+
+    function stopTimer() {
+      if (startedAt !== null) {
+        elapsedMs = Math.round(performance.now() - startedAt);
+        startedAt = null;
+      }
+      if (timerId !== null) { clearInterval(timerId); timerId = null; }
+      updateTimer();
+      return elapsedMs;
+    }
+
+    function makeRunId() {
+      if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+      const bytes = crypto.getRandomValues(new Uint8Array(16));
+      bytes[6] = (bytes[6] & 0x0f) | 0x40;
+      bytes[8] = (bytes[8] & 0x3f) | 0x80;
+      const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+      return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join('-');
+    }
+
+    async function rankingRpc(name, payload) {
+      const response = await fetch(SUPABASE_URL + '/rest/v1/rpc/' + name, {
+        method: 'POST', headers: rankingHeaders, body: JSON.stringify(payload)
+      });
+      if (!response.ok) throw new Error('ranking request failed');
+      const data = await response.json();
+      if (!Array.isArray(data)) throw new Error('invalid ranking response');
+      return data;
+    }
+
+    function isRankingRow(row) {
+      return row && Number.isInteger(Number(row.rank)) && Number(row.rank) > 0 &&
+        typeof row.nickname === 'string' && Number.isInteger(Number(row.elapsed_ms)) &&
+        Number(row.elapsed_ms) >= 1000 && Number(row.elapsed_ms) <= 3600000;
+    }
+
+    function renderRanking(rows) {
+      const fragment = document.createDocumentFragment();
+      rows.forEach((row) => {
+        const item = document.createElement('li');
+        const rank = document.createElement('span');
+        rank.className = 'match-rank-position';
+        rank.textContent = String(row.rank);
+        const nickname = document.createElement('span');
+        nickname.className = 'match-rank-name';
+        nickname.textContent = row.nickname;
+        const time = document.createElement('b');
+        time.textContent = formatTime(Number(row.elapsed_ms));
+        item.append(rank, nickname, time);
+        fragment.append(item);
+      });
+      leaderboard.replaceChildren(fragment);
+    }
+
+    async function loadRanking() {
+      const request = ++rankingRequest;
+      refresh.disabled = true;
+      rankingStatus.textContent = '랭킹을 불러오고 있어요.';
+      try {
+        const rows = await rankingRpc('wedding_puzzle_leaderboard', {});
+        if (request !== rankingRequest) return;
+        if (!rows.every(isRankingRow)) throw new Error('invalid ranking rows');
+        renderRanking(rows.slice(0, 20));
+        rankingStatus.textContent = rows.length ? '클리어 시간이 짧은 순서입니다.' : '아직 등록된 기록이 없어요. 첫 기록에 도전해 보세요!';
+      } catch (error) {
+        if (request === rankingRequest) rankingStatus.textContent = '랭킹을 불러오지 못했어요. 새로고침해 주세요.';
+      } finally {
+        if (request === rankingRequest) refresh.disabled = false;
+      }
+    }
+
+    refresh.addEventListener('click', loadRanking);
+    rankingForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!completedRun || ownRank || submitting) return;
+      const nickname = nicknameEl.value.trim();
+      if (!nickname || nickname.length > 20) {
+        rankingMessage.textContent = '별명을 1~20자로 입력해 주세요.';
+        return;
+      }
+      if (completedRun.elapsedMs < 1000 || completedRun.elapsedMs > 3600000) {
+        rankingMessage.textContent = '1초 이상, 60분 이하의 클리어 기록만 등록할 수 있어요.';
+        return;
+      }
+      submitting = true;
+      submit.disabled = true;
+      nicknameEl.disabled = true;
+      restart.disabled = true;
+      rankingMessage.textContent = '기록을 등록하고 있어요.';
+      try {
+        const rows = await rankingRpc('wedding_puzzle_submit', {
+          p_run_id: completedRun.id, p_nickname: nickname, p_elapsed_ms: completedRun.elapsedMs
+        });
+        if (!isRankingRow(rows[0])) throw new Error('invalid submission response');
+        ownRank = rows[0];
+        rankingMessage.textContent = `${ownRank.nickname}님, 월드랭킹 ${ownRank.rank}위! 기록 ${formatTime(Number(ownRank.elapsed_ms))}`;
+        submit.textContent = '등록 완료';
+        loadRanking();
+      } catch (error) {
+        rankingMessage.textContent = '기록을 등록하지 못했어요. 다시 시도해 주세요.';
+      } finally {
+        submitting = false;
+        nicknameEl.disabled = Boolean(ownRank);
+        submit.disabled = Boolean(ownRank);
+        restart.disabled = false;
+      }
+    });
 
     function findGroups(source) {
       const groups = [];
@@ -808,19 +952,22 @@
         button.type = 'button';
         button.className = 'match-tile' + (index === selected ? ' is-selected' : '');
         button.dataset.tile = String(index);
-        button.textContent = tiles[tile].icon;
+        const sprite = document.createElement('span');
+        sprite.className = 'match-character character-' + tile;
+        sprite.setAttribute('aria-hidden', 'true');
+        button.append(sprite);
         const isHint = tutorialMove && tutorialMove.includes(index);
         if (isHint) button.classList.add('is-hint');
         if (index === nextHint) button.classList.add('is-hint-next');
-        button.setAttribute('aria-label', tiles[tile].name + ' 타일' +
-          (index === nextHint ? ', 튜토리얼: 이 타일을 누르세요' : ''));
+        button.setAttribute('aria-label', tiles[tile].name +
+          (index === nextHint ? ', 튜토리얼: 이 캐릭터를 누르세요' : ''));
         button.setAttribute('aria-pressed', String(index === selected));
-        button.disabled = busy || finished;
+        button.disabled = busy || finished || startedAt === null;
         boardEl.append(button);
       });
       movesEl.textContent = String(moves);
       combosEl.textContent = String(combos);
-      restart.disabled = busy && !finished;
+      restart.disabled = (busy && !finished) || submitting;
     }
 
     function fallAndRefill(removed) {
@@ -839,13 +986,20 @@
     }
 
     function win() {
+      // Freeze the actual gameplay time at the winning match, before the result or nickname form.
+      const finalTime = stopTimer();
+      completedRun = { id: runId, elapsedMs: finalTime };
       finished = true;
+      busy = false;
       const score = 95 + Math.floor(Math.random() * 6);
       scoreEl.textContent = String(score);
       readingEl.textContent = readings[score - 95];
       if (warmEl) warmEl.textContent = warmMessages[Math.floor(Math.random() * warmMessages.length)];
       result.hidden = false;
-      status.textContent = '퍼즐을 풀었어요. 오늘의 행운을 확인해 보세요.';
+      rankingEntry.hidden = false;
+      clearTime.textContent = formatTime(finalTime);
+      status.textContent = '퍼즐을 풀었어요. 오늘의 행운과 기록을 확인해 보세요.';
+      restart.textContent = '다시 도전';
       draw();
       result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
@@ -856,18 +1010,27 @@
         combos += groups.length;
         const removed = groups.flat();
         const unique = Array.from(new Set(removed));
+        if (combos >= goal) { win(); return; }
         draw();
         await new Promise((done) => setTimeout(done, 230));
-        if (combos >= goal) { win(); return; }
         fallAndRefill(unique);
         draw();
         await new Promise((done) => setTimeout(done, 140));
         groups = findGroups(cells);
       }
       busy = false;
+      if (moves <= 0) {
+        finished = true;
+        stopTimer();
+        restart.textContent = '다시 도전';
+        status.textContent = '이번 판은 여기까지예요. 다시 도전해 보세요.';
+      } else if (!findMove(cells)) {
+        cells = newBoard();
+        status.textContent = '맞출 수 있는 조합이 없어 자동으로 섞었어요!';
+      } else {
+        status.textContent = '좋아요! 같은 캐릭터 3개를 더 맞춰 주세요.';
+      }
       draw();
-      if (moves <= 0) status.textContent = '이번 판은 여기까지예요. 다시 섞어서 도전해 보세요.';
-      else status.textContent = '좋아요! 같은 타일 3개를 더 맞춰 주세요.';
     }
 
     function adjacent(a, b) {
@@ -878,12 +1041,12 @@
 
     boardEl.addEventListener('click', async (event) => {
       const tile = event.target.closest('[data-tile]');
-      if (!tile || busy || finished || moves <= 0) return;
+      if (!tile || busy || finished || startedAt === null || moves <= 0) return;
       const index = Number(tile.dataset.tile);
       if (selected < 0) {
         selected = index;
         if (tutorialMove && tutorialMove.includes(index)) {
-          status.textContent = '좋아요! 이제 손가락이 가리키는 옆 타일을 눌러 보세요.';
+          status.textContent = '좋아요! 이제 손가락이 가리키는 옆 캐릭터를 눌러 보세요.';
         }
         draw();
         return;
@@ -895,7 +1058,7 @@
       if (!groups.length) {
         [cells[selected], cells[index]] = [cells[index], cells[selected]];
         selected = -1;
-        status.textContent = '다른 조합도 찾아볼까요? 타일을 다시 골라 보세요.';
+        status.textContent = '다른 조합도 찾아볼까요? 캐릭터를 다시 골라 보세요.';
         draw();
         return;
       }
@@ -904,11 +1067,24 @@
       tutorialMove = null;
       status.textContent = '조합을 찾았어요!';
       await resolve(groups);
-      if (!finished && moves <= 0) status.textContent = '새 조합이 기다리고 있어요. 다시 섞어서 도전해 보세요!';
     });
 
     function startRound() {
-      if (busy && !finished) return;
+      if ((busy && !finished) || submitting) return;
+      stopTimer();
+      elapsedMs = 0;
+      completedRun = null;
+      ownRank = null;
+      runId = makeRunId();
+      rankingForm.reset();
+      rankingEntry.hidden = true;
+      rankingMessage.textContent = '';
+      nicknameEl.disabled = false;
+      submit.disabled = false;
+      submit.textContent = '기록 등록';
+      ready.hidden = true;
+      boardEl.hidden = false;
+      restart.textContent = '다시 시작';
       cells = newBoard();
       tutorialMove = findMove(cells);
       selected = -1;
@@ -921,12 +1097,16 @@
       readingEl.textContent = '';
       if (warmEl) warmEl.textContent = '';
       status.textContent = tutorialMove
-        ? '손가락이 가리키는 타일 두 개를 차례로 눌러 보세요.'
-        : '이웃한 타일 두 개를 차례로 눌러 바꿔 보세요.';
+        ? '손가락이 가리키는 캐릭터 두 개를 차례로 눌러 보세요.'
+        : '이웃한 캐릭터 두 개를 차례로 눌러 바꿔 보세요.';
+      startedAt = performance.now();
       draw();
+      updateTimer();
+      timerId = setInterval(updateTimer, 50);
     }
     restart.addEventListener('click', startRound);
-    startRound();
+    updateTimer();
+    loadRanking();
   }
 
   // Private RSVP: submit only; responses are not readable from the public page.

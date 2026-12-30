@@ -1677,6 +1677,37 @@ a { color: var(--color-accent); }
 .match-game-meta b { color: var(--color-text); font-size: 14px; }
 .match-board { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 5px; width: 100%; max-width: 420px; margin: 0 auto; padding: 10px; border: 1px solid #e3ded6; border-radius: 16px; background: #eae6df; }
 .match-tile { display: grid; place-items: center; min-width: 0; width: 100%; aspect-ratio: 1; border: 1px solid #e1ddd6; border-radius: 11px; background: #fff; font-size: clamp(17px, 5vw, 25px); line-height: 1; box-shadow: 0 2px 5px #27221a0c; transition: transform 140ms ease, border-color 140ms ease, background 140ms ease, opacity 150ms ease; }
+.match-character-preview { display: flex; justify-content: center; gap: 4px; width: min(100%, 280px); margin: -8px auto 14px; }
+.match-character { display: block; flex: 1; aspect-ratio: 1; background-image: url('images/wedding-puzzle-characters.webp?v=wedding-puzzle-world-ranking-20261230'); background-size: 300% 200%; background-repeat: no-repeat; pointer-events: none; }
+.character-0 { background-position: 0 0; }
+.character-1 { background-position: 50% 0; }
+.character-2 { background-position: 100% 0; }
+.character-3 { background-position: 0 100%; }
+.character-4 { background-position: 50% 100%; }
+.match-tile .match-character { width: 100%; height: auto; min-width: 0; }
+.match-game-meta { flex-wrap: wrap; gap: 5px; font-size: 11px; }
+.match-game-meta b { font-variant-numeric: tabular-nums; font-size: 13px; white-space: nowrap; }
+.match-ready { width: min(100%, 420px); margin: 0 auto; border: 1px solid #e3ded6; border-radius: 16px; background: #fffaf3; padding: 25px 12px; }
+.match-ready strong { font: 600 16px var(--font-ko-sans); color: #8b735c; }
+.match-ready p { color: var(--color-muted); font: 13px/1.7 var(--font-ko-sans); margin-top: 8px; }
+.match-ranking-entry, .match-leaderboard { box-sizing: border-box; width: min(100%, 420px); margin: 20px auto 0; padding: 18px 14px; border: 1px solid #ded5c8; border-radius: 16px; background: #fff; text-align: left; }
+.match-ranking-entry h3, .match-leaderboard h3 { font: 600 16px/1.45 var(--font-ko-sans); color: var(--color-text); }
+.match-ranking-entry > p { font: 13px/1.6 var(--font-ko-sans); margin: 8px 0; }
+.match-ranking-entry > p > strong, .match-leaderboard-list b { color: #8b735c; font-variant-numeric: tabular-nums; }
+.match-ranking-form { display: grid; gap: 8px; margin-top: 14px; font: 13px/1.5 var(--font-ko-sans); }
+.match-ranking-form input { min-height: 45px; min-width: 0; width: 100%; padding: 10px 12px; border: 1px solid #ded5c8; border-radius: 8px; color: var(--color-text); background: #fff; font: 16px/1.4 var(--font-ko-sans); }
+.match-ranking-form small { color: var(--color-muted); font-size: 11px; }
+.match-ranking-form .btn { width: 100%; min-height: 44px; }
+.match-ranking-message { color: var(--color-muted); font: 12px/1.6 var(--font-ko-sans); margin: 8px 0; overflow-wrap: anywhere; }
+.match-leaderboard-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.match-leaderboard-head .section-eyebrow { margin: 0 0 4px; font-size: 10px; }
+.match-rank-refresh { cursor: pointer; min-height: 36px; min-width: 56px; padding: 6px; border: 1px solid #ded5c8; border-radius: 8px; background: #fffaf3; color: #75624d; font: 11px var(--font-ko-sans); }
+.match-rank-refresh:disabled { opacity: .55; }
+.match-leaderboard-list { list-style: none; padding: 0; margin: 10px 0 0; font: 13px var(--font-ko-sans); }
+.match-leaderboard-list li { display: grid; grid-template-columns: 25px minmax(0, 1fr) auto; gap: 6px; align-items: center; min-height: 38px; padding: 6px 0; border-top: 1px solid #eee8df; }
+.match-rank-position { text-align: center; font-weight: 700; color: #a68761; }
+.match-rank-name { overflow-wrap: anywhere; min-width: 0; color: var(--color-text); }
+.match-leaderboard-list li:nth-child(-n+3) .match-rank-position { color: #8b735c; }
 .match-tile.is-selected { transform: scale(.91); border: 2px solid #8b735c; background: #f6eee4; box-shadow: 0 0 0 3px #8b735c24; }
 .match-tile:disabled { cursor: default; }
 .match-status { min-height: 2.8em; margin: 12px auto 6px; color: var(--color-muted); font: 13px/1.6 var(--font-ko-sans); }
