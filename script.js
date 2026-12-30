@@ -722,11 +722,11 @@
     const moveLimit = 20;
     const goal = 15;
     const tiles = [
-      { name: '제프' },
-      { name: '웨딩링 고양이' },
-      { name: '하트 코코' },
-      { name: '부케 오비스' },
-      { name: '나비넥타이 펭' }
+      { name: '웨딩링' },
+      { name: '부케' },
+      { name: '웨딩 케이크' },
+      { name: '리본' },
+      { name: '청첩장 봉투' }
     ];
     const warmMessages = [
       '오늘의 작은 기쁨이\n내일의 큰 행복으로 이어지길 바랍니다.',
@@ -736,7 +736,7 @@
       '오늘 나눈 축복만큼\n행복이 넉넉히 돌아오길 바랍니다.'
     ];
     const readings = [
-      '같은 캐릭터가 한 줄로 모인 것처럼, 좋은 인연과 기쁜 소식이 이어집니다.',
+      '같은 소품이 한 줄로 모인 것처럼, 좋은 인연과 기쁜 소식이 이어집니다.',
       '축복을 나누고 모은 기운이 길합니다. 반가운 소식과 웃음이 오래 이어집니다.',
       '서로를 향한 따뜻한 마음이 복을 부르는 날, 좋은 인연이 곁에 머뭅니다.',
       '정성껏 모은 조합처럼, 작은 기쁨이 큰 행운으로 이어집니다.',
@@ -961,7 +961,7 @@
         if (isHint) button.classList.add('is-hint');
         if (index === nextHint) button.classList.add('is-hint-next');
         button.setAttribute('aria-label', tiles[tile].name +
-          (index === nextHint ? ', 튜토리얼: 이 캐릭터를 누르세요' : ''));
+          (index === nextHint ? ', 튜토리얼: 이 소품을 누르세요' : ''));
         button.setAttribute('aria-pressed', String(index === selected));
         button.disabled = busy || finished || startedAt === null;
         boardEl.append(button);
@@ -1029,7 +1029,7 @@
         cells = newBoard();
         status.textContent = '맞출 수 있는 조합이 없어 자동으로 섞었어요!';
       } else {
-        status.textContent = '좋아요! 같은 캐릭터 3개를 더 맞춰 주세요.';
+        status.textContent = '좋아요! 같은 소품 3개를 더 맞춰 주세요.';
       }
       draw();
     }
@@ -1047,7 +1047,7 @@
       if (selected < 0) {
         selected = index;
         if (tutorialMove && tutorialMove.includes(index)) {
-          status.textContent = '좋아요! 이제 손가락이 가리키는 옆 캐릭터를 눌러 보세요.';
+          status.textContent = '좋아요! 이제 손가락이 가리키는 옆 소품을 눌러 보세요.';
         }
         draw();
         return;
@@ -1059,7 +1059,7 @@
       if (!groups.length) {
         [cells[selected], cells[index]] = [cells[index], cells[selected]];
         selected = -1;
-        status.textContent = '다른 조합도 찾아볼까요? 캐릭터를 다시 골라 보세요.';
+        status.textContent = '다른 조합도 찾아볼까요? 소품을 다시 골라 보세요.';
         draw();
         return;
       }
@@ -1098,8 +1098,8 @@
       readingEl.textContent = '';
       if (warmEl) warmEl.textContent = '';
       status.textContent = tutorialMove
-        ? '손가락이 가리키는 캐릭터 두 개를 차례로 눌러 보세요.'
-        : '이웃한 캐릭터 두 개를 차례로 눌러 바꿔 보세요.';
+        ? '손가락이 가리키는 소품 두 개를 차례로 눌러 보세요.'
+        : '이웃한 소품 두 개를 차례로 눌러 바꿔 보세요.';
       startedAt = performance.now();
       draw();
       updateTimer();
