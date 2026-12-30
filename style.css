@@ -1678,7 +1678,7 @@ a { color: var(--color-accent); }
 .match-board { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 5px; width: 100%; max-width: 420px; margin: 0 auto; padding: 10px; border: 1px solid #e3ded6; border-radius: 16px; background: #eae6df; }
 .match-tile { display: grid; place-items: center; min-width: 0; width: 100%; aspect-ratio: 1; border: 1px solid #e1ddd6; border-radius: 11px; background: #fff; font-size: clamp(17px, 5vw, 25px); line-height: 1; box-shadow: 0 2px 5px #27221a0c; transition: transform 140ms ease, border-color 140ms ease, background 140ms ease, opacity 150ms ease; }
 .match-character-preview { display: flex; justify-content: center; gap: 4px; width: min(100%, 280px); margin: -8px auto 14px; }
-.match-character { display: block; flex: 1; aspect-ratio: 1; background-image: url('images/wedding-puzzle-characters.webp?v=wedding-puzzle-world-ranking-20261230'); background-size: 300% 200%; background-repeat: no-repeat; pointer-events: none; }
+.match-character { display: block; flex: 1; aspect-ratio: 1; background-image: url('images/wedding-puzzle-characters.webp?v=wedding-puzzle-world-ranking-20261230-v2'); background-size: 300% 200%; background-repeat: no-repeat; pointer-events: none; }
 .character-0 { background-position: 0 0; }
 .character-1 { background-position: 50% 0; }
 .character-2 { background-position: 100% 0; }
