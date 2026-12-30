@@ -1637,7 +1637,14 @@ a { color: var(--color-accent); }
 .guestbook-empty { color: var(--color-muted); text-align: center; font: 13px/1.7 var(--font-ko-sans); }
 
 /* Three-match luck puzzle */
-.lucky-game { background: #f3f1ed; touch-action: pan-y; padding-inline: clamp(10px, 3.5vw, 24px); }
+.lucky-game { background: radial-gradient(ellipse at 8% 3%, #dce4d0aa 0, transparent 33%), radial-gradient(ellipse at 96% 7%, #e9dcc6aa 0, transparent 32%), #f6f2e8; touch-action: pan-y; padding-inline: clamp(10px, 3.5vw, 24px); }
+.lucky-game > .section-eyebrow { color: #6e7a5b; display: flex; align-items: center; justify-content: center; gap: 9px; }
+.lucky-game > .section-eyebrow::before, .lucky-game > .section-eyebrow::after { content: ''; display: inline-block; width: 12px; height: 7px; background: #9caa81; border-radius: 85% 0 85% 0; }
+.lucky-game > .section-eyebrow::before { transform: rotate(25deg); }
+.lucky-game > .section-eyebrow::after { transform: rotate(-25deg) scaleX(-1); }
+.lucky-game .section-title { color: #4e5f43; }
+.lucky-game .match-restart.primary { background: #62734f; border-color: #62734f; color: #fffdf6; }
+.lucky-game .lucky-game-intro, .lucky-game .match-status { color: #726d5e; }
 .lucky-game .match-board, .lucky-game .match-tile {
   touch-action: pan-y;
   -webkit-user-select: none;
@@ -1645,13 +1652,13 @@ a { color: var(--color-accent); }
 }
 .lucky-game .match-tile { position: relative; }
 .match-tile.is-hint {
-  outline: 2px solid #a68761;
+  outline: 2px solid #7c884f;
   outline-offset: -2px;
-  background: #fff5df;
+  background: #fff7df;
 }
 .match-tile.is-hint-next {
   z-index: 2;
-  box-shadow: 0 0 0 2px #a6876155;
+  box-shadow: 0 0 0 2px #7c884f66;
 }
 .match-tile.is-hint-next::after {
   content: '👆';
@@ -1675,16 +1682,16 @@ a { color: var(--color-accent); }
 .lucky-game-intro { margin: -12px auto 22px; color: var(--color-muted); font-size: 14px; }
 .match-game-meta { display: flex; justify-content: space-between; gap: 10px; max-width: 420px; margin: 0 auto 12px; color: var(--color-muted); font: 12px var(--font-ko-sans); }
 .match-game-meta b { color: var(--color-text); font-size: 14px; }
-.match-board { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 3px; width: 100%; max-width: 420px; margin: 0 auto; padding: 5px; border: 1px solid #d8d4ca; border-radius: 12px; background: #dad6ce; }
-.match-tile { display: grid; place-items: center; min-width: 0; width: 100%; aspect-ratio: 1; padding: 0; border: 1px solid #fff9; border-radius: 7px; background: var(--tile-surface, #fff); font-size: clamp(17px, 5vw, 25px); line-height: 1; box-shadow: 0 1px 2px #27221a14; transition: transform 140ms ease, border-color 140ms ease, background 140ms ease, opacity 150ms ease; }
-/* Blue/yellow, light lavender, orange and mint green remain distinct. Keep the tint subtle. */
-.match-tile[data-character="0"] { --tile-surface: #e5ecfc; }
-.match-tile[data-character="1"] { --tile-surface: #f1e7fa; }
-.match-tile[data-character="2"] { --tile-surface: #fce9da; }
-.match-tile[data-character="3"] { --tile-surface: #fff3cf; }
-.match-tile[data-character="4"] { --tile-surface: #e1f3e9; }
+.match-board { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 3px; width: 100%; max-width: 420px; margin: 0 auto; padding: 5px; border: 1px solid #9e9c83; border-radius: 12px; background: #bdb8a4; box-shadow: inset 0 1px 3px #6f70543d, 0 2px 8px #71644a1a; }
+.match-tile { display: grid; place-items: center; min-width: 0; width: 100%; aspect-ratio: 1; padding: 0; border: 1px solid #fffaf08c; border-radius: 7px; background: var(--tile-surface, #f4efe3); font-size: clamp(17px, 5vw, 25px); line-height: 1; box-shadow: 0 1px 2px #27221a14; transition: transform 140ms ease, border-color 140ms ease, background 140ms ease, opacity 150ms ease; }
+/* Quiet parchment and woodland hues keep the five character silhouettes readable. */
+.match-tile[data-character="0"] { --tile-surface: #e3e7e7; }
+.match-tile[data-character="1"] { --tile-surface: #eee4e8; }
+.match-tile[data-character="2"] { --tile-surface: #f2e5d9; }
+.match-tile[data-character="3"] { --tile-surface: #f5ecd4; }
+.match-tile[data-character="4"] { --tile-surface: #e4eadc; }
 .match-character-preview { display: flex; justify-content: center; gap: 4px; width: min(100%, 280px); margin: -8px auto 14px; }
-.match-character { display: block; flex: 1; aspect-ratio: 1; background-image: url('images/wedding-puzzle-characters.webp?v=wedding-puzzle-lavender-20261230'); background-size: 300% 200%; background-repeat: no-repeat; pointer-events: none; }
+.match-character { display: block; flex: 1; aspect-ratio: 1; background-image: url('images/wedding-puzzle-characters.webp?v=wedding-puzzle-forest-20261230'); background-size: 300% 200%; background-repeat: no-repeat; pointer-events: none; }
 .character-0 { background-position: 0 0; }
 .character-1 { background-position: 50% 0; }
 .character-2 { background-position: 100% 0; }
@@ -1693,10 +1700,10 @@ a { color: var(--color-accent); }
 .match-tile .match-character { width: 100%; height: auto; min-width: 0; }
 .match-game-meta { flex-wrap: wrap; gap: 5px; font-size: 11px; }
 .match-game-meta b { font-variant-numeric: tabular-nums; font-size: 13px; white-space: nowrap; }
-.match-ready { width: min(100%, 420px); margin: 0 auto; border: 1px solid #e3ded6; border-radius: 16px; background: #fffaf3; padding: 25px 12px; }
-.match-ready strong { font: 600 16px var(--font-ko-sans); color: #8b735c; }
+.match-ready { width: min(100%, 420px); margin: 0 auto; border: 1px solid #d9d8c5; border-radius: 16px; background: #faf7ee; padding: 25px 12px; }
+.match-ready strong { font: 600 16px var(--font-ko-sans); color: #5f704d; }
 .match-ready p { color: var(--color-muted); font: 13px/1.7 var(--font-ko-sans); margin-top: 8px; }
-.match-ranking-entry, .match-leaderboard { box-sizing: border-box; width: min(100%, 420px); margin: 20px auto 0; padding: 18px 14px; border: 1px solid #ded5c8; border-radius: 16px; background: #fff; text-align: left; }
+.match-ranking-entry, .match-leaderboard { box-sizing: border-box; width: min(100%, 420px); margin: 20px auto 0; padding: 18px 14px; border: 1px solid #d5d3c1; border-radius: 16px; background: #fbf8ee; text-align: left; }
 .match-ranking-entry h3, .match-leaderboard h3 { font: 600 16px/1.45 var(--font-ko-sans); color: var(--color-text); }
 .match-ranking-entry > p { font: 13px/1.6 var(--font-ko-sans); margin: 8px 0; }
 .match-ranking-entry > p > strong, .match-leaderboard-list b { color: #8b735c; font-variant-numeric: tabular-nums; }
