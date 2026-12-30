@@ -952,6 +952,7 @@
         button.type = 'button';
         button.className = 'match-tile' + (index === selected ? ' is-selected' : '');
         button.dataset.tile = String(index);
+        button.dataset.character = String(tile);
         const sprite = document.createElement('span');
         sprite.className = 'match-character character-' + tile;
         sprite.setAttribute('aria-hidden', 'true');

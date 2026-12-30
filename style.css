@@ -1637,7 +1637,7 @@ a { color: var(--color-accent); }
 .guestbook-empty { color: var(--color-muted); text-align: center; font: 13px/1.7 var(--font-ko-sans); }
 
 /* Three-match luck puzzle */
-.lucky-game { background: #f3f1ed; touch-action: pan-y; }
+.lucky-game { background: #f3f1ed; touch-action: pan-y; padding-inline: clamp(10px, 3.5vw, 24px); }
 .lucky-game .match-board, .lucky-game .match-tile {
   touch-action: pan-y;
   -webkit-user-select: none;
@@ -1675,10 +1675,16 @@ a { color: var(--color-accent); }
 .lucky-game-intro { margin: -12px auto 22px; color: var(--color-muted); font-size: 14px; }
 .match-game-meta { display: flex; justify-content: space-between; gap: 10px; max-width: 420px; margin: 0 auto 12px; color: var(--color-muted); font: 12px var(--font-ko-sans); }
 .match-game-meta b { color: var(--color-text); font-size: 14px; }
-.match-board { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 5px; width: 100%; max-width: 420px; margin: 0 auto; padding: 10px; border: 1px solid #e3ded6; border-radius: 16px; background: #eae6df; }
-.match-tile { display: grid; place-items: center; min-width: 0; width: 100%; aspect-ratio: 1; border: 1px solid #e1ddd6; border-radius: 11px; background: #fff; font-size: clamp(17px, 5vw, 25px); line-height: 1; box-shadow: 0 2px 5px #27221a0c; transition: transform 140ms ease, border-color 140ms ease, background 140ms ease, opacity 150ms ease; }
+.match-board { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 3px; width: 100%; max-width: 420px; margin: 0 auto; padding: 5px; border: 1px solid #d8d4ca; border-radius: 12px; background: #dad6ce; }
+.match-tile { display: grid; place-items: center; min-width: 0; width: 100%; aspect-ratio: 1; padding: 0; border: 1px solid #fff9; border-radius: 7px; background: var(--tile-surface, #fff); font-size: clamp(17px, 5vw, 25px); line-height: 1; box-shadow: 0 1px 2px #27221a14; transition: transform 140ms ease, border-color 140ms ease, background 140ms ease, opacity 150ms ease; }
+/* Complementary blue/yellow and pink/green; orange remains distinct. Keep the tint subtle. */
+.match-tile[data-character="0"] { --tile-surface: #e5ecfc; }
+.match-tile[data-character="1"] { --tile-surface: #fce7ee; }
+.match-tile[data-character="2"] { --tile-surface: #fce9da; }
+.match-tile[data-character="3"] { --tile-surface: #fff3cf; }
+.match-tile[data-character="4"] { --tile-surface: #e1f3e9; }
 .match-character-preview { display: flex; justify-content: center; gap: 4px; width: min(100%, 280px); margin: -8px auto 14px; }
-.match-character { display: block; flex: 1; aspect-ratio: 1; background-image: url('images/wedding-puzzle-characters.webp?v=wedding-puzzle-world-ranking-20261230-v3'); background-size: 300% 200%; background-repeat: no-repeat; pointer-events: none; }
+.match-character { display: block; flex: 1; aspect-ratio: 1; background-image: url('images/wedding-puzzle-characters.webp?v=wedding-puzzle-face-palette-20261230'); background-size: 300% 200%; background-repeat: no-repeat; pointer-events: none; }
 .character-0 { background-position: 0 0; }
 .character-1 { background-position: 50% 0; }
 .character-2 { background-position: 100% 0; }
@@ -1708,7 +1714,7 @@ a { color: var(--color-accent); }
 .match-rank-position { text-align: center; font-weight: 700; color: #a68761; }
 .match-rank-name { overflow-wrap: anywhere; min-width: 0; color: var(--color-text); }
 .match-leaderboard-list li:nth-child(-n+3) .match-rank-position { color: #8b735c; }
-.match-tile.is-selected { transform: scale(.91); border: 2px solid #8b735c; background: #f6eee4; box-shadow: 0 0 0 3px #8b735c24; }
+.match-tile.is-selected { transform: scale(.94); border: 2px solid #535b47; background: var(--tile-surface, #f6eee4); box-shadow: 0 0 0 2px #535b4780; }
 .match-tile:disabled { cursor: default; }
 .match-status { min-height: 2.8em; margin: 12px auto 6px; color: var(--color-muted); font: 13px/1.6 var(--font-ko-sans); }
 .match-restart { margin: 0 auto; min-height: 42px; }
@@ -1739,8 +1745,8 @@ a { color: var(--color-accent); }
 @keyframes fortuneReveal { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 @media (max-width: 360px) {
   .guestbook-form { padding: 14px; }
-  .match-board { gap: 5px; padding: 7px; }
-  .match-tile { border-radius: 8px; }
+  .match-board { gap: 2px; padding: 4px; }
+  .match-tile { border-radius: 6px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .match-tile, .fortune-result { transition: none; animation: none; }
